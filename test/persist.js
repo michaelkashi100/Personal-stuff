@@ -30,7 +30,7 @@ const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) process
   await p.evaluate(() => new Promise((res) => { const r = indexedDB.open('timeline', 1); r.onsuccess = () => { const t = r.result.transaction('files', 'readwrite'); t.objectStore('files').put([{ name: 'bad.json', blob: new Blob(['{nope']) }], 'current'); t.oncomplete = res; }; }));
   await p.reload(); await p.waitForTimeout(800);
   const st = await p.textContent('#status');
-  ok(/Could not read file/.test(st) && (await p.isVisible('#pick')), 'corrupt saved copy -> readable error + picker (' + st.slice(0, 40) + '…)');
+  ok(/Could not read/.test(st) && (await p.isVisible('#pick')), 'corrupt saved copy -> readable error + picker (' + st.slice(0, 40) + '…)');
   ok(errs.length === 0, 'no page errors ' + JSON.stringify(errs));
   await b.close();
 })();

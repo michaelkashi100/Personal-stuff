@@ -143,6 +143,14 @@
 
   // ---- Import ----
   const setLoading = (on, msg) => { $('import').classList.toggle('loading', on); if (msg != null) { $('status').textContent = msg; $('status').classList.remove('error'); } };
+  // Plain words for a file that cannot be used (no code locations, no file contents).
+  function readError(name, text, json, err) {
+    const n = '“' + name + '”';
+    if (!String(text || '').trim()) return 'Could not read ' + n + ': the file is empty.';
+    if (json === undefined) return 'Could not read ' + n + ': it is not a Timeline file. Pick the Timeline.json you exported.';
+    if (/Unrecognised Timeline format/.test(err && err.message)) return 'Could not read ' + n + ': it is not a Google Timeline export. See “How do I get my Timeline file?” below.';
+    return 'Could not read ' + n + ': ' + ((err && err.message) || 'unknown problem') + '.';
+  }
   const fail = (msg) => { if (data) toast(msg, 9000); else { $('import').style.visibility = 'visible'; setLoading(false); $('status').textContent = msg; $('status').classList.add('error'); } };
   // sources: [{ name, text() }]. Parse everything first; only keep the copy once it parsed fine.
   // ---- GPS cleaning settings (Path lab), stretches you confirmed, and which Wi-Fi network is which place ----
@@ -167,29 +175,28 @@
   }
 
   async function loadFromSources(sources, save) {
-    const merged = { visits: [], trips: [], points: [], hints: [] }, keep = [];
+    const merged = { visits: [], trips: [], points: [], hints: [] }, keep = [], bad = [];
     setLoading(true, '');
-    try {
-      for (const f of sources) {
+    for (const f of sources) {
+      let text = '', json;
+      try {
         $('status').textContent = 'Reading ' + f.name + '…';
-        const json = JSON.parse(await f.text());
+        text = await f.text();
+        json = JSON.parse(text);
         const d = TL.parseTimeline(json);
         // concat, not push(...arr): spreading a huge array overflows the call stack.
         merged.visits = merged.visits.concat(d.visits); merged.trips = merged.trips.concat(d.trips); merged.points = merged.points.concat(d.points); merged.hints = merged.hints.concat(d.hints);
         if (save && !f.ephemeral) keep.push({ name: f.name, text: JSON.stringify(slim(json)) });
-      }
-    } catch (err) {
-      // Show where it failed (first stack frames only; no file contents) to make problems diagnosable.
-      const where = String(err.stack || '').split('\n').slice(1, 3).map((x) => x.trim().replace(/^at /, '').slice(0, 80)).join(' | ');
-      fail('Could not read file: ' + err.message + (where ? ' [' + where + ']' : ''));
-      return false;
+      } catch (err) { bad.push(readError(f.name, text, json, err)); }
     }
+    if (bad.length && bad.length === sources.length) { fail(bad.join(' ')); return false; }
+    const skipped = bad.length ? 'Skipped: ' + bad.join(' ') : '';
     let tl;
     try { $('status').textContent = 'Analyzing your movements…'; await new Promise((r) => setTimeout(r, 30)); tl = TL.analyze(merged, cleanOpts()); }
     catch (err) { fail('Could not analyse the data: ' + err.message); return false; }
     if (!tl.length) {                                          // nothing to show (yet): say so, and do not save a copy that shows nothing
       if (data) toast('No trips or stops found in that data.', 4000);
-      else { setLoading(false, NATIVE ? 'Recording is on. Your first trip appears here after you start moving.' : 'No trips or stops found in this file.'); $('import').style.visibility = 'visible'; }
+      else { setLoading(false, NATIVE && nativeStatus && recState(nativeStatus).key === 'on' ? 'Recording is on. Your first trip appears here after you start moving.' : 'No trips or stops found in this file.'); $('import').style.visibility = 'visible'; }
       return false;
     }
     let res = null;
@@ -200,7 +207,8 @@
     }
     try { start(merged, tl); }
     catch (err) { fail('Could not show the data: ' + err.message); return false; }
-    if (res) toast(res.ok ? 'Saved on this phone · ' + mb(res.size) : "Couldn't save a copy: " + res.error, res.ok ? 3500 : 9000);
+    if (res) toast((res.ok ? 'Saved on this phone · ' + mb(res.size) : "Couldn't save a copy: " + res.error) + (skipped ? ' · ' + skipped : ''), res.ok && !skipped ? 3500 : 9000);
+    else if (skipped) toast(skipped, 9000);
     return true;
   }
   $('pick').onclick = () => $('file').click();
@@ -881,7 +889,7 @@
     $('scrub').value = Math.round(frac * 100000);
     if (frac >= 1) {                                          // day finished: go on to the next day, never replay the same one
       if (autoNext && goDay(1, true)) return;
-      stop(); if (dayList.length > 1) toast('That was the last day.');
+      stop(); if (dayList.length > 1) toast('That is the last day.');
       return;
     }
     raf = requestAnimationFrame(tick);
@@ -1227,6 +1235,7 @@
   window.__tlBack = () => {
     if (lab) { closeLab(); return true; }
     if (!$('ask').hidden) { const b = $('askLater'); if (b) b.click(); else closeAsk(); return true; }
+    if (story || !$('story').hidden) { endStory(); return true; }
     if (document.body.classList.contains('on-stats')) { showTab('map'); return true; }
     if (!live && data) { goLive(); return true; }
     return false;
@@ -1361,7 +1370,21 @@
     else if (t.id === 'askLater') { if (!labelFor(p)) { try { localStorage.setItem('tl-ask-snooze', String(Date.now() + 864e5)); } catch (x) {} } closeAsk(); }
   });
   function card_sync() { document.querySelectorAll('#ask .kind').forEach((b) => b.setAttribute('aria-pressed', String(b.dataset.kind === askKind))); const save = $('askSave'); if (save) save.disabled = !(askKind || $('askName').value.trim()); }
-  document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('ask').hidden) { const b = $('askLater'); if (b) b.click(); } });
+  // Keyboard (computer): Space plays / pauses, left / right arrows change the day. Only when nothing else has the focus.
+  document.addEventListener('keydown', (e) => {
+    if (e.target !== document.body || e.ctrlKey || e.metaKey || e.altKey || !data || !$('ask').hidden || lab) return;
+    if (document.body.classList.contains('on-stats')) return;
+    if (e.key === ' ') { e.preventDefault(); $('play').click(); }
+    else if (e.key === 'ArrowRight') { e.preventDefault(); swipeDay(1); }
+    else if (e.key === 'ArrowLeft') { e.preventDefault(); swipeDay(-1); }
+  });
+  // Escape closes what is open on top (a question, the Path lab, a story card), like Back does.
+  document.addEventListener('keydown', (e) => {
+    if (e.key !== 'Escape') return;
+    if (!$('ask').hidden) { const b = $('askLater'); if (b) b.click(); else closeAsk(); }
+    else if (lab) closeLab();
+    else if (story || !$('story').hidden) endStory();
+  });
 
   function updateHudEdit(s) {                                  // the name/rename button on the HUD while stopped somewhere
     const b = $('hudEdit'), p = s.kind === 'stay' ? s.place : null;
@@ -1390,6 +1413,13 @@
     if (!st.activity) return { key: 'perm', label: 'Needs physical activity', text: 'Allow “Physical activity” so the step counter can tell when you start moving. That is what keeps the battery use near zero.' };
     return { key: 'on', label: 'Recording', text: 'GPS is used only while you move; the phone’s own motion sensors notice when you start. No Google service is used, and the small “Timeline is ready” notification is what Android requires to keep the recorder alive.' };
   }
+  // The first screen's recording button shows what tapping it will do.
+  function syncStartRec() {
+    const b = $('startRec'); if (!NATIVE || !b || !nativeStatus) return;
+    const k = recState(nativeStatus).key;
+    b.querySelector('.lbl').textContent = k === 'on' ? 'Stop recording' : k === 'perm' ? 'Fix permissions' : 'Start recording';
+    b.classList.toggle('primary', k !== 'on');
+  }
   const ago = (t) => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : Math.round(m / 1440) + ' days ago'; };
   function renderRecording() {
     const el = $('recWrap'); if (!el) return;
@@ -1400,7 +1430,7 @@
     const st = nativeStatus || nat('status') || {}, rs = recState(st);
     const info = st.fixes > 0 ? `${Number(st.fixes).toLocaleString()} locations saved on this phone since ${new Date(st.first).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })}. Last: ${ago(st.last)}.` : 'No locations recorded yet.';
     el.innerHTML = `<div class="card"><h2>Recording</h2><div class="recstate ${rs.key}"><i></i><b>${rs.label}</b></div><p class="note">${rs.text}</p><p class="note">${info}</p><div class="actions">` +
-      (rs.key === 'on' ? '<button class="btn" id="recToggle" type="button">Pause recording</button>' : `<button class="btn primary" id="recToggle" type="button">${rs.key === 'perm' ? 'Fix permissions' : 'Start recording'}</button>`) +
+      (rs.key === 'on' ? '<button class="btn" id="recToggle" type="button">Stop recording</button>' : `<button class="btn primary" id="recToggle" type="button">${rs.key === 'perm' ? 'Fix permissions' : 'Start recording'}</button>`) +
       '<button class="btn" id="recBattery" type="button">Battery settings</button></div>' +
       '<div class="actions"><button class="btn" id="recApp" type="button">App permissions</button><button class="btn" id="recBackup" type="button">Save a backup</button></div>' +
       '<p class="note">Choose “Unrestricted” in battery settings so Android does not stop the recorder. Locations never leave this phone.</p>' +
@@ -1413,7 +1443,7 @@
     let t = 0;
     $('recWipe').onclick = () => {
       const b = $('recWipe'), lbl = b.querySelector('.lbl');
-      if (!b.classList.contains('armed')) { b.classList.add('armed'); lbl.textContent = 'Tap again to confirm'; clearTimeout(t); t = setTimeout(() => { b.classList.remove('armed'); lbl.textContent = 'Delete recorded locations'; }, 3500); return; }
+      if (!b.classList.contains('armed')) { b.classList.add('armed'); lbl.textContent = 'Tap again to delete for good'; toast('This cannot be undone. Use “Save a backup” first to keep a copy.', 3500); clearTimeout(t); t = setTimeout(() => { b.classList.remove('armed'); lbl.textContent = 'Delete recorded locations'; }, 3500); return; }
       NATIVE.clearRecorded(); location.reload();                     // starts again from what is left (an imported file, or nothing)
     };
   }
@@ -1441,7 +1471,14 @@
     $('swAuto').onclick = () => { const on = $('swAuto').getAttribute('aria-checked') !== 'true'; $('swAuto').setAttribute('aria-checked', String(on)); buzz(); NATIVE.setAutoUpdate(on); };
   }
   // The app downloaded newer screens: load them (your data and the viewed day are kept).
-  window.__tlBundleUpdated = () => { toast('Updated. Reloading…', 1500); setTimeout(() => location.reload(), 700); };
+  window.__tlBundleUpdated = () => reloadWhenIdle('Updated. Reloading…');
+  // Reload for an update, but never in the middle of a replay, a story, the Path lab or a question: wait until those are done.
+  function reloadWhenIdle(msg) {
+    const busy = () => data && (playing || lab || story || !$('ask').hidden);
+    const go = () => { if (data) toast(msg, 1500); setTimeout(() => location.reload(), data ? 700 : 0); };
+    if (!busy()) return go();
+    const iv = setInterval(() => { if (!busy()) { clearInterval(iv); go(); } }, 1000);
+  }
 
   async function reloadSources() {
     if (reloadingNative) return; reloadingNative = true;
@@ -1456,7 +1493,7 @@
     if (!NATIVE) return;
     const st = nat('status'); if (!st) return;
     const prev = nativeFixes; nativeStatus = st; nativeFixes = st.fixes;
-    renderRecording(); renderUpdates();
+    renderRecording(); renderUpdates(); syncStartRec();
     if (data && loadPhone() && !playing && $('ask').hidden) { refreshDay(); renderStats(); }
     if (!data) { if (st.fixes > 0) reloadSources(); else $('status').textContent = recState(st).key === 'on' ? 'Recording is on. Your first trip appears here after you start moving.' : $('status').textContent; }
     else if (prev >= 0 && st.fixes !== prev && !playing && $('ask').hidden) reloadSources().then(() => toast('Updated with your latest recordings', 2500));
@@ -1494,7 +1531,8 @@
   }
   const fmtKm = (v) => (v >= 100 ? Math.round(v).toLocaleString() : v.toFixed(1)) + ' km';
   function renderStats() {
-    const el = $('statsView');
+    const el = $('statsView'), keepY = el.scrollTop;
+    requestAnimationFrame(() => { if (el.scrollTop !== keepY) el.scrollTop = keepY; });
     if (!timeline.length) { el.innerHTML = '<div class="page"><div class="empty">Nothing to show yet.</div></div>'; return; }
     const years = [...new Set(timeline.map((s) => new Date(s.t0).getFullYear()))].sort();
     const year = years[years.length - 1] ?? null;
@@ -1519,7 +1557,7 @@
       `<div class="setting"><div class="t"><b>Show GPS readings</b><span>Small dots along the way: green = trusted, red = treated as a jump.</span></div>${sw('swDots', 'Show GPS readings', dotsOn())}</div>` +
       `<div class="setting"><div class="t"><b>Continue to the next day</b><span>When a day ends, the replay moves on and keeps playing.</span></div>${sw('swNext', 'Continue to the next day', autoNext)}</div></div>` +
       osmCard() +
-      `<div class="card"><h2>Your data</h2><p class="note" id="dinfo" style="margin-top:0"></p><div class="actions"><button class="btn" id="chg" type="button"><span data-icon="refresh"></span>Change file</button><button class="btn danger" id="forget" type="button"><span data-icon="trash"></span><span class="lbl">Forget my data</span></button></div><p class="note">Your file and place names are kept only in this browser, on this phone. Nothing is uploaded.</p></div>` +
+      `<div class="card"><h2>Your data</h2><p class="note" id="dinfo" style="margin-top:0"></p><div class="actions"><button class="btn" id="chg" type="button"><span data-icon="refresh"></span>${NATIVE ? 'Add a Timeline file' : 'Change file'}</button><button class="btn danger" id="forget" type="button"><span data-icon="trash"></span><span class="lbl">Forget my data</span></button></div><p class="note">Your file and place names are kept only in this browser, on this phone. Nothing is uploaded.</p></div>` +
       `</div>`;
     hydrate(el);
     el.querySelectorAll('button.row[data-pid]').forEach((b) => (b.onclick = () => { const p = places.find((x) => String(x.id) === b.dataset.pid); if (p) openAsk([p]); }));
@@ -1533,7 +1571,10 @@
     $('forget').onclick = async () => {                       // two taps, so it cannot be hit by accident
       const b = $('forget'), lbl = b.querySelector('.lbl');
       if (!b.classList.contains('armed')) { b.classList.add('armed'); lbl.textContent = 'Tap again to confirm'; clearTimeout(armedT); armedT = setTimeout(() => { b.classList.remove('armed'); lbl.textContent = 'Forget my data'; }, 3500); return; }
-      await clearFiles(); try { localStorage.removeItem('tl-places'); localStorage.removeItem('tl-ask-snooze'); } catch (e) {} location.reload();
+      await clearFiles();
+      try { for (const k of ['tl-places', 'tl-ask-snooze', 'tl-marks', 'tl-wifi', 'tl-trust', 'tl-clean']) localStorage.removeItem(k); sessionStorage.removeItem('tl-day'); } catch (e) {}
+      if (TL.osm && TL.osm.clearAll) await TL.osm.clearAll().catch(() => {});
+      location.reload();
     };
     el.querySelectorAll('[data-trust]').forEach((b) => (b.onclick = () => {
       const [a, c] = b.dataset.trust.split(',').map(Number), tr = readLS('tl-trust', []);
@@ -1548,11 +1589,16 @@
 
   // Open the saved copy (and, in the Android app, the recorded locations) automatically; show the picker only when there is nothing.
   hydrate(document); setPlayUi();
+  if (!NATIVE && /Android/i.test(navigator.userAgent)) $('getApp').hidden = false;
   if (NATIVE) {
     $('startRec').hidden = false; $('pick').classList.remove('primary'); $('pick').lastChild.textContent = 'Import a Google Timeline file';
     document.querySelector('#import .lead').textContent = 'Records your days on this phone with almost no battery use. Everything stays here.';
-    $('startRec').onclick = () => { buzz(); NATIVE.setRecording(true); $('status').textContent = 'Allow location “all the time” when Android asks, then physical activity.'; };
-    nativeStatus = nat('status'); nativeFixes = nativeStatus ? nativeStatus.fixes : 0;
+    $('privacyNote').textContent = 'Your locations are kept on this phone and never uploaded. Only map pictures and building outlines for the areas you view are downloaded.';
+    $('startRec').onclick = () => {
+      buzz(); const on = nativeStatus && recState(nativeStatus).key === 'on';
+      NATIVE.setRecording(!on); $('status').textContent = on ? 'Recording is off.' : 'Allow location “all the time” when Android asks, then physical activity.';
+    };
+    nativeStatus = nat('status'); nativeFixes = nativeStatus ? nativeStatus.fixes : 0; syncStartRec();
   }
   $('import').style.visibility = 'hidden';
   loadFiles().then((saved) => {
@@ -1569,8 +1615,7 @@
     let reloading = false;
     navigator.serviceWorker.addEventListener('controllerchange', () => {
       if (!hadController || reloading) return;
-      reloading = true; if (data) toast('Updating to the latest version…', 1500);
-      setTimeout(() => location.reload(), data ? 500 : 0);
+      reloading = true; reloadWhenIdle('Updating to the latest version…');
     });
     navigator.serviceWorker.register('sw.js').then((reg) => {
       reg.update();
