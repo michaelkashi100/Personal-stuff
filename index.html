@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#080d18">
 <meta name="color-scheme" content="dark">
+<meta name="description" content="Replay your days from your Google Timeline: where you stopped and how you got there. Everything stays on your phone.">
 <!-- Privacy guard: the browser blocks every network request except this site's own files, OpenStreetMap map-tile images and
      OpenStreetMap building/street outlines (overpass-api.de, asked by map square only). Scripts can reach no other address,
      so your file contents cannot be sent out. -->
@@ -98,7 +99,7 @@
   /* ----- dark map, glass tooltips ----- */
   .leaflet-container { background:#0a1120; font-family:var(--font); }
   .leaflet-tile-pane { filter:invert(1) hue-rotate(180deg) brightness(.92) saturate(.65) contrast(.95); }
-  .leaflet-control-attribution { background:rgba(8,13,24,.7)!important; color:var(--muted)!important; font-size:10px!important; border-radius:8px 0 0 0; }
+  .leaflet-control-attribution { background:rgba(8,13,24,.7)!important; color:var(--text-2)!important; font-size:11px!important; border-radius:8px 0 0 0; }
   .leaflet-control-attribution a { color:var(--muted)!important; }
   .leaflet-tooltip { background:var(--surface); color:var(--text); border:1px solid var(--line); border-radius:10px; box-shadow:var(--shadow-1); font:550 12.5px var(--font); padding:6px 10px; }
   .leaflet-tooltip:before { display:none; }
@@ -231,8 +232,8 @@
   /* ----- naming places ----- */
   #hudEdit { pointer-events:auto; height:28px; min-width:24px; margin-right:-6px; padding:0 7px; border-radius:999px; display:inline-flex; align-items:center; justify-content:center; gap:5px; background:var(--surface-3); border:1px solid var(--line-strong); color:var(--text); font-weight:650; font-size:12px; }
   #hudEdit[hidden] { display:none; }
-  #hudEdit, .speed button, nav button { position:relative; }
-  #hudEdit::after, .speed button::after, nav button::after { content:''; position:absolute; left:-4px; right:-4px; top:50%; height:44px; transform:translateY(-50%); }
+  #hudEdit, .speed button, nav button, .iconbtn.sm, .chipbtn { position:relative; }
+  #hudEdit::after, .speed button::after, nav button::after, .iconbtn.sm::after, .chipbtn::after { content:''; position:absolute; left:-4px; right:-4px; top:50%; height:44px; transform:translateY(-50%); }
   #hudEdit .ic { width:15px; height:15px; }
   #hudEdit.need { background:linear-gradient(180deg,#86cffa,#4fb3f0); color:var(--accent-ink); border-color:transparent; }
   #ask { position:fixed; inset:0; z-index:4000; pointer-events:none; }
@@ -324,7 +325,7 @@
 <div id="ask" hidden role="dialog" aria-modal="true" aria-labelledby="askTitle"><div class="card"></div></div>
 <div id="lab" hidden role="dialog" aria-modal="true" aria-label="Path lab"><div class="card"></div></div>
 
-<section id="import">
+<section id="import" role="main" aria-label="Start">
   <div class="hero">
     <div class="appicon"><img src="icons/icon-192.png" alt=""></div>
     <h1>Timeline</h1>
@@ -344,12 +345,12 @@
       <li><b>Older exports:</b> <i>Records.json</i> or the Semantic Location History files from Google Takeout also work.</li>
     </ul></details>
     <a class="getapp" id="getApp" hidden href="https://github.com/michaelkashi100/Personal-stuff/releases/download/android-latest/timeline.apk">On Android? Download the app that records your days by itself (install file, about 6 MB; allow “install unknown apps” when asked)</a>
-    <p class="build">build 33</p>
+    <p class="build">build 34</p>
   </div>
 </section>
 
 <section id="app">
-  <header id="topbar">
+  <header id="topbar" role="banner">
     <div class="brand"><span class="mark" data-icon="route"></span><span>Timeline</span></div>
     <nav role="tablist" aria-label="Views">
       <button data-v="map" class="on" role="tab" aria-selected="true" id="tabMap" aria-controls="mapView"><span data-icon="map"></span><span class="lbl">Replay</span></button>
@@ -375,7 +376,7 @@
           <div id="barwrap"><div id="bar"></div><div id="fill"></div><div id="playhead"></div><input type="range" id="scrub" min="0" max="100000" value="0" aria-label="Replay position"></div>
         </div>
         <div class="meta">
-          <div id="summary"></div>
+          <div id="summary" tabindex="0" role="group" aria-label="This day in short"></div>
           <div class="speed" id="speedSeg" role="group" aria-label="Playback speed"><button type="button" data-speed="1" aria-pressed="true">1&times;</button><button type="button" data-speed="2" aria-pressed="false">2&times;</button><button type="button" data-speed="4" aria-pressed="false">4&times;</button></div>
         </div>
       </div>

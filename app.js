@@ -139,6 +139,7 @@
   }
   let toastTimer = 0;
   function toast(msg, ms) { const el = $('toast'); el.textContent = msg; el.style.display = 'block'; clearTimeout(toastTimer); toastTimer = setTimeout(() => (el.style.display = 'none'), ms || 4000); }
+  window.addEventListener('offline', () => { if (data) toast('You are offline. Your timeline still works; map pictures that were not loaded before may be missing.', 5000); });
   $('toast').addEventListener('click', () => { $('toast').style.display = 'none'; clearTimeout(toastTimer); });
   const mb = (n) => (n < 1e6 ? Math.max(1, Math.round(n / 1e3)) + ' KB' : (n / 1e6).toFixed(1) + ' MB');
 
@@ -191,7 +192,7 @@
       } catch (err) { bad.push(readError(f.name, text, json, err)); }
     }
     if (bad.length && bad.length === sources.length) { fail(bad.join(' ')); return false; }
-    const skipped = bad.length ? 'Skipped: ' + bad.join(' ') : '';
+    const skipped = bad.length ? 'Skipped: ' + bad.slice(0, 2).join(' ') + (bad.length > 2 ? ' And ' + (bad.length - 2) + ' more.' : '') : '';
     let tl;
     try { $('status').textContent = 'Analyzing your movements…'; await new Promise((r) => setTimeout(r, 30)); tl = TL.analyze(merged, cleanOpts()); }
     catch (err) { fail('Could not analyse the data: ' + err.message); return false; }
@@ -359,7 +360,7 @@
   const dayKey = (t) => { const d = new Date(t); return new Date(d.getFullYear(), d.getMonth(), d.getDate()).getTime(); };
   let dayList = [], dayTrips = new Map(), curDay = null, speed = 1, autoNext = true, keepOn = true, wake = null;
   try { autoNext = localStorage.getItem('tl-autonext') !== '0'; keepOn = localStorage.getItem('tl-awake') !== '0'; } catch (e) {}
-  const buzz = () => { try { if (navigator.vibrate) navigator.vibrate(8); } catch (e) {} };
+  const buzz = () => { try { if (navigator.vibrate && localStorage.getItem('tl-buzz') !== '0') navigator.vibrate(8); } catch (e) {} };
   const esc = (t) => String(t).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
   const dayLabel = (d, o) => new Date(d).toLocaleDateString(undefined, o || { weekday: 'short', day: 'numeric', month: 'short', year: 'numeric' });
 
@@ -632,9 +633,10 @@
       Object.entries(byMode).sort((a, b) => b[1] - a[1]).map(([m, d]) => chip(MODE_ICON[m], MODE_COLOR[m], fmtDist(d))).join('');
   }
 
-  function seek(fr) { try { seekInner(fr); } catch (e) { console.error(e); setHud('Replay error', String(e.message).slice(0, 60)); } }
+  function seek(fr) { try { seekInner(fr); } catch (e) { console.error(e); setHud('--:--', 'Could not show this moment. Try another day.'); } }
   function seekInner(fr) {
     frac = fr;
+    if (scenes.items.length) { try { const t = locate(fr * scenes.V).t; if (t) $('scrub').setAttribute('aria-valuetext', clock(t)); } catch (e) {} }
     $('fill').style.width = fr * 100 + '%'; $('playhead').style.left = fr * 100 + '%';
     document.body.classList.toggle('ovw', !live && overview && !playing && !story);   // whole day: no clock, no replay marker
     if (live) { renderLive(); return; }                         // live: the map belongs to you, the replay is only a day picker
@@ -828,7 +830,7 @@
     const type = kid && kid !== 'home' && kid !== 'work' && kid !== 'other' ? k.label.toLowerCase() : p.googleType && !/^(home|work|unknown|place|stopped|aliased_location)$/i.test(p.googleType) ? p.googleType.toLowerCase().replace(/_/g, ' ') : '';
     if (type && n >= 2) {
       const same = places.filter((q) => { const qk = placeKind(q); return (qk && qk.label.toLowerCase() === type) || (q.googleType && q.googleType.toLowerCase().replace(/_/g, ' ') === type); });
-      if (same.length > 1 && same.sort((a, b) => b.visits - a.visits)[0] === p) add(70, 'star', 'Your favourite ' + esc(type) + ' (' + n + ' visits, more than the other ' + (same.length - 1) + ')', 'fav');
+      if (same.length > 1 && same.sort((a, b) => b.visits - a.visits)[0] === p) add(70, 'star', 'Your favourite ' + esc(type) + ' (' + n + ' visits, more than ' + (same.length === 2 ? 'the other one' : 'the other ' + (same.length - 1)) + ')', 'fav');
       else if (same.length === 1 && n >= 4) add(55, 'star', 'Your go-to ' + esc(type), 'fav');
     }
     // where you come from and go to
@@ -874,7 +876,10 @@
   }
 
   // ---- Playback ----
-  $('scrub').oninput = () => { leaveLive(); if (!playing) { overview = true; fitKey = ''; } seek($('scrub').value / 100000); };
+  $('scrub').oninput = () => {
+    leaveLive(); if (!playing) { overview = true; fitKey = ''; } seek($('scrub').value / 100000);
+    if (!playing && scenes.items.length) { const t = $('scrub').getAttribute('aria-valuetext'); if (t) toast(t, 900); }   // the clock is hidden in the day overview
+  };
   function setPlayUi() { const b = $('play'); b.innerHTML = svg(playing ? 'pause' : 'play', 'fill'); b.setAttribute('aria-label', playing ? 'Pause' : 'Play'); }
   // While the replay plays the camera is driven by the animation, so the map ignores touches and the replay keeps going.
   // Pause it and the map is free to pan and zoom again.
@@ -902,6 +907,7 @@
     if (playing) return stop();
     if (!scenes.items.length) return;
     leaveLive();
+    if (matchMedia('(pointer: coarse)').matches && !readLS('tl-tip', false)) { writeLS('tl-tip', true); toast('Tip: while it plays, tap to pause, swipe left or right for another day, up or down for speed.', 6000); }
     if (frac >= 1 && goDay(1, true)) return;                  // pressing play on a finished day continues with the next one
     if (frac >= 1) frac = 0;
     startPlay();
@@ -1020,8 +1026,9 @@
       if (carPts.length) TL.osm.roadIndexFor(carPts, { onError: () => {} }).then((r) => { if (lab !== L0 || !r) return; lab.roads = r; runLab(false); }).catch(() => {});
     }
   }
-  function closeLab() {
+  function closeLab(kept) {
     if (!lab) return;
+    if (!kept) { const now = {}; for (const k in lab.P) if (lab.P[k] !== TL.cleanApi.DEFAULTS[k]) now[k] = lab.P[k]; if (JSON.stringify(now) !== JSON.stringify(readLS('tl-clean', {}))) toast('Your changes in the Path lab were not kept. Tap “Use everywhere” to keep them.', 4500); }
     lab.layer.remove(); if (map.hasLayer(lab.canvas)) map.removeLayer(lab.canvas);   // also cancels a pending canvas redraw
     dayLayer.addTo(map); lab = null;
     $('lab').hidden = true; document.body.classList.remove('lab-open');
@@ -1121,7 +1128,7 @@
     on('tuneDiscard', () => { tuneJob = null; renderTuneBox(); });
     on('tuneApply', () => {
       const r = tuneJob.result; tuneJob = null;
-      if (lab) closeLab();
+      if (lab) closeLab(true);
       const diff = {}; for (const k in r.params) if (r.params[k] !== TL.cleanApi.DEFAULTS[k]) diff[k] = r.params[k];
       writeLS('tl-clean', diff); buzz(); reanalyze('Tuned settings saved. Every day now uses them.');
     });
@@ -1166,12 +1173,12 @@
       clearTimeout(t); t = setTimeout(() => { runLab(false); if (lab.sel != null && lab.sel < lab.F.length) labDetail(lab.sel); }, 90);
     }));
     $('lab').querySelectorAll('[data-show]').forEach((b) => (b.onclick = () => { lab.show[b.dataset.show] = !lab.show[b.dataset.show]; b.setAttribute('aria-pressed', String(lab.show[b.dataset.show])); drawLab(false); }));
-    $('labClose').onclick = closeLab;
+    $('labClose').onclick = () => closeLab();
     renderTuneBox();
     $('labReset').onclick = () => { lab.P = Object.assign({}, TL.cleanApi.DEFAULTS); renderLabPanel(); runLab(false); toast('Back to the default settings (not saved yet)', 2200); };
     $('labApply').onclick = () => {
       const diff = {}; for (const k in lab.P) if (lab.P[k] !== TL.cleanApi.DEFAULTS[k]) diff[k] = lab.P[k];
-      writeLS('tl-clean', diff); buzz(); closeLab(); reanalyze('Saved. Every day now uses these settings.');
+      writeLS('tl-clean', diff); buzz(); closeLab(true); toast('Applying to every day…', 4000); setTimeout(() => reanalyze('Saved. Every day now uses these settings.'), 60);
     };
   }
   $('labBtn').onclick = () => (lab ? closeLab() : openLab());
@@ -1426,7 +1433,7 @@
     b.querySelector('.lbl').textContent = k === 'on' ? 'Stop recording' : k === 'perm' ? 'Fix permissions' : 'Start recording';
     b.classList.toggle('primary', k !== 'on');
   }
-  const ago = (t) => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : Math.round(m / 1440) + ' days ago'; };
+  const ago = (t) => { const m = Math.round((Date.now() - t) / 60000); return m < 1 ? 'just now' : m < 60 ? m + ' min ago' : m < 1440 ? Math.round(m / 60) + ' h ago' : (Math.round(m / 1440) === 1 ? '1 day ago' : Math.round(m / 1440) + ' days ago'); };
   function renderRecording() {
     const el = $('recWrap'); if (!el) return;
     if (!NATIVE) {                                            // a browser on Android: offer the app
@@ -1498,12 +1505,17 @@
   function refreshNative() {
     if (!NATIVE) return;
     const st = nat('status'); if (!st) return;
-    const prev = nativeFixes; nativeStatus = st; nativeFixes = st.fixes;
+    const prev = nativeFixes; nativeStatus = st;
     renderRecording(); renderUpdates(); syncStartRec();
-    if (data && loadPhone() && !playing && $('ask').hidden) { refreshDay(); renderStats(); }
+    const busy = data && (playing || lab || story || !$('ask').hidden);
+    if (busy) { if (st.fixes !== prev) laterNative(); return; }   // keep nativeFixes as it was, so the new recordings are picked up afterwards
+    nativeFixes = st.fixes;
+    if (data && loadPhone()) { refreshDay(); renderStats(); }
     if (!data) { if (st.fixes > 0) reloadSources(); else $('status').textContent = recState(st).key === 'on' ? 'Recording is on. Your first trip appears here after you start moving.' : $('status').textContent; }
-    else if (prev >= 0 && st.fixes !== prev && !playing && $('ask').hidden) reloadSources().then(() => toast('Updated with your latest recordings', 2500));
+    else if (prev >= 0 && st.fixes !== prev) reloadSources().then(() => toast('Updated with your latest recordings', 2500));
   }
+  let laterT = 0;
+  function laterNative() { clearInterval(laterT); laterT = setInterval(() => { if (!(playing || lab || story || !$('ask').hidden)) { clearInterval(laterT); refreshNative(); } }, 2000); }
   window.__tlNativeChanged = () => { if (!me) { meDenied = false; syncLoc(); } return refreshNative(); };
   document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') refreshNative(); });
 
@@ -1537,6 +1549,7 @@
   }
   const fmtKm = (v) => (v >= 100 ? Math.round(v).toLocaleString() : v.toFixed(1)) + ' km';
   let statsYear = null, showAllPlaces = false;
+  const buzzOn = () => { try { return localStorage.getItem('tl-buzz') !== '0'; } catch (e) { return true; } };
   function renderStats() {
     const el = $('statsView'), keepY = el.scrollTop;
     requestAnimationFrame(() => { if (el.scrollTop !== keepY) el.scrollTop = keepY; });
@@ -1563,7 +1576,8 @@
       `<div class="card"><h2>Playback</h2>` +
       `<div class="setting"><div class="t"><b>Keep screen on</b><span id="awakeNote"></span></div>${sw('swAwake', 'Keep screen on', keepOn)}</div>` +
       `<div class="setting"><div class="t"><b>Show GPS readings</b><span>Small dots along the way: green = trusted, red = treated as a jump.</span></div>${sw('swDots', 'Show GPS readings', dotsOn())}</div>` +
-      `<div class="setting"><div class="t"><b>Continue to the next day</b><span>When a day ends, the replay moves on and keeps playing.</span></div>${sw('swNext', 'Continue to the next day', autoNext)}</div></div>` +
+      `<div class="setting"><div class="t"><b>Continue to the next day</b><span>When a day ends, the replay moves on and keeps playing.</span></div>${sw('swNext', 'Continue to the next day', autoNext)}</div>` +
+      `<div class="setting"><div class="t"><b>Vibrate on taps</b><span>A short buzz when you press a button.</span></div>${sw('swBuzz', 'Vibrate on taps', buzzOn())}</div></div>` +
       osmCard() +
       `<div class="card"><h2>Your data</h2><p class="note" id="dinfo" style="margin-top:0"></p><div class="actions"><button class="btn" id="chg" type="button"><span data-icon="refresh"></span>${NATIVE ? 'Add a Timeline file' : 'Change file'}</button><button class="btn danger" id="forget" type="button"><span data-icon="trash"></span><span class="lbl">Forget my data</span></button></div><p class="note">Your file and place names are kept only in this browser, on this phone. Nothing is uploaded.</p></div>` +
       `</div>`;
@@ -1575,6 +1589,7 @@
     const toggle = (id, get, set) => { const b = $(id); b.onclick = () => { const on = !get(); set(on); b.setAttribute('aria-checked', String(on)); buzz(); }; };
     toggle('swAwake', () => keepOn, (on) => { keepOn = on; try { localStorage.setItem('tl-awake', on ? '1' : '0'); } catch (e) {} if (on) keepAwake(); else releaseAwake(); wakeInfo(); });
     toggle('swDots', dotsOn, (on) => { writeLS('tl-dots', on); if (curDay != null) refreshDay(); });
+    toggle('swBuzz', buzzOn, (on) => { try { localStorage.setItem('tl-buzz', on ? '1' : '0'); } catch (e) {} });
     toggle('swNext', () => autoNext, (on) => { autoNext = on; try { localStorage.setItem('tl-autonext', on ? '1' : '0'); } catch (e) {} });
     $('chg').onclick = () => $('file').click();
     let armedT = 0;
