@@ -20,5 +20,6 @@
     }
   ],
   "id": "./index.html",
-  "scope": "./"
+  "scope": "./",
+  "description": "Replay your days from your Google Timeline: where you stopped and how you got there. Everything stays on your phone."
 }
