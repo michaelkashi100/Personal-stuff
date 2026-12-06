@@ -72,7 +72,7 @@
   #status.error { color:var(--danger); }
   .spinner { display:none; width:30px; height:30px; border-radius:50%; border:3px solid var(--surface-3); border-top-color:var(--accent); animation:spin .8s linear infinite; }
   #import.loading .spinner { display:block; }
-  #import.loading #pick { display:none; }
+  #import.loading #pick, #import.loading .howto, #import.loading #startRec { display:none; }
   .howto { width:100%; text-align:left; font-size:13.5px; color:var(--text-2); background:var(--surface-2); border:1px solid var(--line); border-radius:var(--r-md); padding:0 14px; }
   .howto summary { cursor:pointer; padding:12px 0; font-weight:600; color:var(--text); list-style-position:inside; }
   .howto ul { margin:0 0 12px; padding-left:18px; display:flex; flex-direction:column; gap:6px; }
@@ -170,6 +170,7 @@
   .chip b { font-weight:620; color:var(--text); }
   .speed { display:inline-flex; padding:3px; border-radius:var(--r-md); background:var(--surface-2); border:1px solid var(--line); flex:none; }
   .speed button { min-width:36px; height:28px; border-radius:11px; color:var(--muted); font-weight:650; font-size:12.5px; font-variant-numeric:tabular-nums; transition:background .2s,color .2s; }
+  .yearpick { display:inline-flex; flex-wrap:wrap; margin:8px 0 4px; }
   .speed button[aria-pressed=true] { background:var(--surface-3); color:var(--text); box-shadow:inset 0 0 0 1px var(--line-strong); }
 
   /* ----- marker: car while driving, a mode badge for other movement, a dot (pulsing when parked) otherwise ----- */
@@ -228,8 +229,10 @@
 
   body.on-stats #toast { bottom:calc(24px + env(safe-area-inset-bottom)); }
   /* ----- naming places ----- */
-  #hudEdit { pointer-events:auto; height:24px; min-width:24px; margin-right:-6px; padding:0 7px; border-radius:999px; display:inline-flex; align-items:center; justify-content:center; gap:5px; background:var(--surface-3); border:1px solid var(--line-strong); color:var(--text); font-weight:650; font-size:12px; }
+  #hudEdit { pointer-events:auto; height:28px; min-width:24px; margin-right:-6px; padding:0 7px; border-radius:999px; display:inline-flex; align-items:center; justify-content:center; gap:5px; background:var(--surface-3); border:1px solid var(--line-strong); color:var(--text); font-weight:650; font-size:12px; }
   #hudEdit[hidden] { display:none; }
+  #hudEdit, .speed button, nav button { position:relative; }
+  #hudEdit::after, .speed button::after, nav button::after { content:''; position:absolute; left:-4px; right:-4px; top:50%; height:44px; transform:translateY(-50%); }
   #hudEdit .ic { width:15px; height:15px; }
   #hudEdit.need { background:linear-gradient(180deg,#86cffa,#4fb3f0); color:var(--accent-ink); border-color:transparent; }
   #ask { position:fixed; inset:0; z-index:4000; pointer-events:none; }
@@ -318,8 +321,8 @@
 <body>
 <div id="toast" role="status" aria-live="polite"></div>
 
-<div id="ask" hidden role="dialog" aria-labelledby="askTitle"><div class="card"></div></div>
-<div id="lab" hidden role="dialog" aria-label="Path lab"><div class="card"></div></div>
+<div id="ask" hidden role="dialog" aria-modal="true" aria-labelledby="askTitle"><div class="card"></div></div>
+<div id="lab" hidden role="dialog" aria-modal="true" aria-label="Path lab"><div class="card"></div></div>
 
 <section id="import">
   <div class="hero">
@@ -340,8 +343,8 @@
       <li><b>iPhone:</b> Google Maps › your picture › Settings › Personal content › <i>Export Timeline data</i>.</li>
       <li><b>Older exports:</b> <i>Records.json</i> or the Semantic Location History files from Google Takeout also work.</li>
     </ul></details>
-    <a class="getapp" id="getApp" hidden href="https://github.com/michaelkashi100/Personal-stuff/releases/download/android-latest/timeline.apk">On Android? Get the app that records your days by itself</a>
-    <p class="build">build 32</p>
+    <a class="getapp" id="getApp" hidden href="https://github.com/michaelkashi100/Personal-stuff/releases/download/android-latest/timeline.apk">On Android? Download the app that records your days by itself (install file, about 6 MB; allow “install unknown apps” when asked)</a>
+    <p class="build">build 33</p>
   </div>
 </section>
 
@@ -349,12 +352,12 @@
   <header id="topbar">
     <div class="brand"><span class="mark" data-icon="route"></span><span>Timeline</span></div>
     <nav role="tablist" aria-label="Views">
-      <button data-v="map" class="on" role="tab" aria-selected="true"><span data-icon="map"></span><span class="lbl">Replay</span></button>
-      <button data-v="stats" role="tab" aria-selected="false"><span data-icon="chart"></span><span class="lbl">Insights</span></button>
+      <button data-v="map" class="on" role="tab" aria-selected="true" id="tabMap" aria-controls="mapView"><span data-icon="map"></span><span class="lbl">Replay</span></button>
+      <button data-v="stats" role="tab" aria-selected="false" id="tabStats" aria-controls="statsView"><span data-icon="chart"></span><span class="lbl">Insights</span></button>
     </nav>
   </header>
   <main>
-    <div id="mapView">
+    <div id="mapView" role="tabpanel" aria-labelledby="tabMap">
       <div id="map"></div>
       <div id="hud" aria-live="off"><div id="hudTime">--:--</div><button id="hudEdit" type="button" hidden><span data-icon="pencil"></span><span class="lbl"></span></button><div id="hudDay"></div><div id="hudRow"><span id="hudIcon"></span><span id="hudSub"></span></div><div id="hudPhone" hidden></div><div id="hudThumb" hidden></div></div>
       <button id="labBtn" class="iconbtn" type="button" aria-label="Path lab: raw GPS, confidence and settings"><span data-icon="sliders"></span></button>
@@ -377,7 +380,7 @@
         </div>
       </div>
     </div>
-    <div id="statsView"></div>
+    <div id="statsView" role="tabpanel" aria-labelledby="tabStats"></div>
   </main>
 </section>
 

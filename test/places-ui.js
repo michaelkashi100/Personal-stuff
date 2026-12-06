@@ -52,6 +52,7 @@ const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); if (!c) process
 
   // 5. the HUD shows the name and has a rename button while stopped
   await p.click('nav button[data-v=map]'); await p.evaluate(() => { const r = document.getElementById('scrub'); r.value = 1000; r.dispatchEvent(new Event('input')); }); await p.waitForTimeout(200);
+  await p.click('#play'); await p.waitForTimeout(150); await p.click('#play'); await p.waitForTimeout(200);   // the day overview hides the HUD; a paused replay shows it
   ok(await p.isVisible('#hudEdit'), 'the HUD has a name/rename button while stopped at a place');
   await p.click('#hudEdit'); await p.waitForSelector('#ask:not([hidden])'); ok(true, 'it opens the question for that place'); await p.click('#askLater');
 

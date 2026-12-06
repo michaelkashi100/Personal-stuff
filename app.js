@@ -139,6 +139,7 @@
   }
   let toastTimer = 0;
   function toast(msg, ms) { const el = $('toast'); el.textContent = msg; el.style.display = 'block'; clearTimeout(toastTimer); toastTimer = setTimeout(() => (el.style.display = 'none'), ms || 4000); }
+  $('toast').addEventListener('click', () => { $('toast').style.display = 'none'; clearTimeout(toastTimer); });
   const mb = (n) => (n < 1e6 ? Math.max(1, Math.round(n / 1e3)) + ' KB' : (n / 1e6).toFixed(1) + ' MB');
 
   // ---- Import ----
@@ -401,10 +402,12 @@
   $('prevDay').onclick = () => { buzz(); leaveLive(); const was = playing; goDay(-1, was); };
   $('nextDay').onclick = () => { buzz(); leaveLive(); const was = playing; goDay(1, was); };
   $('speedSeg').querySelectorAll('button').forEach((b) => (b.onclick = () => {
-    speed = +b.dataset.speed; buzz();
+    speed = +b.dataset.speed; buzz(); try { localStorage.setItem('tl-speed', String(speed)); } catch (e) {}
     $('speedSeg').querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
   }));
 
+  { let sp = 1; try { sp = Number(localStorage.getItem('tl-speed')) || 1; } catch (e) {}       // the speed you chose last time
+    if (sp !== 1) { const b = $('speedSeg').querySelector('[data-speed="' + sp + '"]'); if (b) { speed = sp; $('speedSeg').querySelectorAll('button').forEach((x) => x.setAttribute('aria-pressed', String(x === b))); } } }
   // ---- Keep the screen on while the app is open ----
   async function keepAwake() {
     if (NATIVE) { try { NATIVE.keepScreenOn(!!keepOn); } catch (e) {} wakeInfo(); return; }
@@ -589,7 +592,7 @@
         byMode[s.mode] = (byMode[s.mode] || 0) + s.len;
         s.line = L.polyline(s.path, { color: s.color, weight: 3, opacity: 0.4, dashArray: s.uncertain ? '2 8' : null, interactive: false }).addTo(dayLayer);
         // a wide invisible line on top makes the path easy to tap: it tells the story of that trip
-        L.polyline(s.path, { color: '#000', weight: 26, opacity: 0, interactive: true, bubblingMouseEvents: false }).on('click', () => storyFromLeg(s)).addTo(dayLayer);
+        L.polyline(s.path, { color: '#000', weight: 26, opacity: 0, interactive: true, bubblingMouseEvents: false }).on('click', () => { if (playing) return; storyFromLeg(s); }).addTo(dayLayer);
       } else still += s.t1 - s.t0;
     }
     // The places are what matter: one numbered pin per place (a place visited twice today gets both numbers).
@@ -597,7 +600,7 @@
       s.n = i + 1;
       const key = s.place ? 'p' + s.place.id : s.lat.toFixed(4) + ',' + s.lng.toFixed(4), pin = pins.get(key);
       if (pin) { pin.nums.push(s.n); pin.m.setIcon(stopIcon(pin.nums, pin.s)); return; }
-      const m = L.marker([s.lat, s.lng], { icon: stopIcon([s.n], s), keyboard: false, zIndexOffset: 400, bubblingMouseEvents: false }).on('click', () => storyAt(s, false)).addTo(dayLayer);
+      const m = L.marker([s.lat, s.lng], { icon: stopIcon([s.n], s), keyboard: false, zIndexOffset: 400, bubblingMouseEvents: false }).on('click', () => { if (playing) return; storyAt(s, false); }).addTo(dayLayer);
       if (stops.length <= 12) m.bindTooltip(esc(stayName(s)), { permanent: true, direction: 'auto', offset: [0, 0], className: 'stoplbl', interactive: false });
       pins.set(key, { m, nums: [s.n], s });
     });
@@ -1008,6 +1011,7 @@
     map.removeLayer(dayLayer); dropDotCanvas(); lab.layer.addTo(map);
     $('lab').hidden = false; document.body.classList.add('lab-open'); map.invalidateSize();
     renderLabPanel(); runLab(true);
+    { const f = document.querySelector('#lab .card button'); if (f) f.focus({ preventScroll: true }); }
     if (TL.osm && osmOn() && lab.res) {                         // buildings for this day, then decide again with them
       const L0 = lab, pts = []; for (let i = 0; i < lab.F.length; i++) if (!lab.res.still[i] && lab.res.route[i] && lab.res.c[i] >= lab.res.P.keep) pts.push(lab.res.route[i]);
       const st = $('labStats'); if (st && pts.length) st.textContent += ' · loading buildings…';
@@ -1220,7 +1224,7 @@
   }
   function osmCard() {
     if (!TL.osm) return '';
-    const sw = `<button class="switch" id="swOsm" role="switch" aria-checked="${osmOn()}" aria-label="Use building outlines" type="button"><span></span></button>`;
+    const sw = `<button class="switch" id="swOsm" role="switch" aria-checked="${osmOn()}" aria-label="Use building outlines and roads" type="button"><span></span></button>`;
     return `<div class="card"><h2>Buildings &amp; streets</h2><div class="setting"><div class="t"><b>Use building outlines and roads</b><span>The likely path avoids walking through buildings, follows streets, and while driving it is put on the roads. Outlines come from OpenStreetMap for the squares you passed through on the day you view; the server only learns which square.</span></div>${sw}</div><p class="note" id="osmInfo"></p><div class="actions"><button class="btn" id="osmClear" type="button">${svg('trash')}Clear downloaded outlines</button></div></div>`;
   }
   function osmInfo() {
@@ -1248,7 +1252,7 @@
   async function dataInfo() {
     const el = $('dinfo'); if (!el) return;
     let t = savedMeta ? 'Saved copy: ' + mb(savedMeta.size) + ' (' + savedMeta.where + ')' : 'No saved copy' + (saveErr ? ' — ' + saveErr : '');
-    try { if (navigator.storage) { const p = await navigator.storage.persisted(), est = await navigator.storage.estimate(); t += ' · protected: ' + (p ? 'yes' : 'no') + ' · site storage ' + mb(est.usage) + ' of ' + mb(est.quota); } } catch (e) {}
+    try { if (navigator.storage) { const p = await navigator.storage.persisted(), est = await navigator.storage.estimate(); t += ' · ' + (p ? 'kept safe from automatic clean-up' : 'the browser may remove it if the phone runs out of space') + ' · this app uses ' + mb(est.usage) + ' of the ' + mb(est.quota) + ' it may use'; } } catch (e) {}
     el.textContent = t;
   }
 
@@ -1318,6 +1322,7 @@
     askStage = labelFor(askPlace) || !questionFor(askPlace) ? 'choose' : 'confirm';
     const l = labelFor(askPlace); askKind = l && l.kind ? l.kind : null;
     focusPlace(); renderAsk(); $('ask').hidden = false;
+    const f = document.querySelector('#ask .card button'); if (f) f.focus({ preventScroll: true });
   }
   function closeAsk() {
     $('ask').hidden = true; askPlace = null;
@@ -1348,7 +1353,7 @@
       const title = l ? 'Rename this place' : 'What is this place for you?';
       card.innerHTML = '<div class="grab"></div>' + prog + '<div class="askhead"><span class="askicon">' + svg('pin') + '</span><div><h3 id="askTitle">' + title + '</h3><p>' + esc(ctx) + (p.googleName ? ' · Google calls it “' + esc(p.googleName) + '”' : '') + '.</p></div></div><div class="askpic">' + placeThumb(p.lat, p.lng, pw, 84) + '</div>' +
         '<div class="kinds">' + KINDS.map((k) => '<button class="kind" type="button" data-kind="' + k.id + '" style="--c:' + k.color + '" aria-pressed="' + (askKind === k.id) + '">' + svg(k.icon) + '<span>' + esc(k.label) + '</span></button>').join('') + '</div>' +
-        '<div class="field"><input id="askName" type="text" maxlength="60" autocomplete="off" placeholder="Name it, e.g. Dana’s place (optional)" value="' + esc(l ? l.name || '' : '') + '"></div>' +
+        '<div class="field"><input id="askName" type="text" maxlength="60" aria-label="Name of this place" autocomplete="off" placeholder="Name it, e.g. Dana’s place (optional)" value="' + esc(l ? l.name || '' : '') + '"></div>' +
         '<div class="answers" style="margin-top:12px"><button class="btn primary" id="askSave" type="button">Save</button></div>' + foot;
       const input = $('askName'), save = $('askSave'), sync = () => { save.disabled = !(askKind || input.value.trim()); };
       input.oninput = sync; sync();
@@ -1359,13 +1364,14 @@
     const t = e.target.closest('button'); if (!t || !askPlace) return;
     const p = askPlace;
     if (t.id === 'askYes') { const kd = kindById[questionFor(p).kind]; saveLabel(p, kd.label, kd.id); toast('Saved: ' + kd.label, 2200); nextAsk(); }
-    else if (t.id === 'askNo') { askStage = 'choose'; askKind = null; renderAsk(); const i = $('askName'); if (i) i.focus(); }
+    else if (t.id === 'askNo') { askStage = 'choose'; askKind = null; renderAsk(); const i = $('askName'); if (i && !matchMedia('(pointer: coarse)').matches) i.focus(); }
     else if (t.classList.contains('kind')) { askKind = askKind === t.dataset.kind ? null : t.dataset.kind; card_sync(); }
     else if (t.id === 'askSave') {
       const typed = $('askName').value.trim(), kind = askKind || 'other', name = typed || kindById[kind].label;
       saveLabel(p, name, kind); toast('Saved: ' + name, 2200); nextAsk();
     }
     else if (t.id === 'askNever') { saveLabel(p, '', null, true); toast('We won’t ask about this place again.', 2400); nextAsk(); }
+    else if (t.id === 'askRemove' && !t.classList.contains('armed')) { t.classList.add('armed'); t.textContent = 'Tap again to remove'; setTimeout(() => { if (t.isConnected) { t.classList.remove('armed'); t.textContent = 'Remove name'; } }, 3500); }
     else if (t.id === 'askRemove') { labels = labels.filter((x) => x !== labelFor(p)); saveLabels(); refreshDay(); renderStats(); toast('Name removed', 2000); closeAsk(); }
     else if (t.id === 'askLater') { if (!labelFor(p)) { try { localStorage.setItem('tl-ask-snooze', String(Date.now() + 864e5)); } catch (x) {} } closeAsk(); }
   });
@@ -1530,28 +1536,30 @@
     return `<div class="card"><h2>Phone time while still</h2><div class="big num">${fmtDur(used)}<small>on the phone</small></div><p>${Math.round((used / still) * 100)}% of the ${fmtDur(still)} you were still, since ${since}${days.size > 1 ? ' (about ' + fmtDur(used / days.size) + ' on a day with phone use)' : ''}.</p>${rowHtml ? `<ul class="rows">${rowHtml}</ul>` : ''}</div>`;
   }
   const fmtKm = (v) => (v >= 100 ? Math.round(v).toLocaleString() : v.toFixed(1)) + ' km';
+  let statsYear = null, showAllPlaces = false;
   function renderStats() {
     const el = $('statsView'), keepY = el.scrollTop;
     requestAnimationFrame(() => { if (el.scrollTop !== keepY) el.scrollTop = keepY; });
-    if (!timeline.length) { el.innerHTML = '<div class="page"><div class="empty">Nothing to show yet.</div></div>'; return; }
+    if (!timeline.length) { el.innerHTML = '<div class="page"><div class="empty">' + (NATIVE ? 'Nothing recorded yet. With recording on, your first trip appears here after you move.' : 'Nothing to show yet.') + '</div></div>'; return; }
     const years = [...new Set(timeline.map((s) => new Date(s.t0).getFullYear()))].sort();
-    const year = years[years.length - 1] ?? null;
+    const year = statsYear === 'all' ? null : years.includes(statsYear) ? statsYear : years[years.length - 1] ?? null;
+    const yearPick = years.length > 1 ? '<div class="speed yearpick" role="group" aria-label="Year">' + years.concat(['all']).map((y) => `<button type="button" data-year="${y}" aria-pressed="${(y === 'all' ? year == null : y === year)}">${y === 'all' ? 'All' : y}</button>`).join('') + '</div>' : '';
     const s = TL.statsFromTimeline(timeline, year);
     const modes = Object.entries(s.byModeKm).sort((a, b) => b[1] - a[1]), maxKm = modes.length ? modes[0][1] || 1 : 1;
     const modeRows = modes.map(([k, v]) => `<li class="row" style="--c:${MODE_COLOR[k]}"><span class="ico">${svg(MODE_ICON[k])}</span><div class="grow"><div class="top"><b>${MODE_NAME[k]}</b><span>${fmtKm(v)}</span></div><div class="meter"><i style="width:${Math.max(3, (v / maxKm) * 100)}%"></i></div></div></li>`).join('');
-    const shown = places.slice(0, 8), maxH = shown.length ? shown[0].hours || 1 : 1, pend = pendingPlaces().length;
+    const shown = showAllPlaces ? places : places.slice(0, 8), maxH = shown.length ? shown[0].hours || 1 : 1, pend = pendingPlaces().length;
     const placeRows = shown.map((p) => {
       const nm = placeLabelText(p), kd = placeKind(p), named = !!labelFor(p) && !!labelName(p), hint = !named && p.guess ? ' · looks like your ' + p.guess : '';
       return `<li><button class="row" type="button" data-pid="${p.id}" style="--c:${kd ? kd.color : 'var(--accent)'}"><span class="ico pic">${placeThumb(p.lat, p.lng, 52, 52)}<em>${svg(kd ? kd.icon : 'pin')}</em></span><div class="grow"><div class="top"><b>${nm ? esc(nm) : '<i class="unnamed">Unnamed place</i>'}</b><span>${Math.round(p.hours).toLocaleString()} h</span></div><div class="sub">${p.visits} visit${p.visits > 1 ? 's' : ''}${hint}</div><div class="meter"><i style="width:${Math.max(3, (p.hours / maxH) * 100)}%"></i></div></div>${named ? `<span class="editdot">${svg('pencil')}</span>` : '<span class="pill">Name it</span>'}</button></li>`;
     }).join('');
     const sw = (id, label, on) => `<button class="switch" id="${id}" role="switch" aria-checked="${on}" aria-label="${label}" type="button"><span></span></button>`;
     el.innerHTML = `<div class="page"><div id="recWrap"></div><div id="updWrap"></div>` +
-      `<div class="card hero-card"><h2>${year ?? 'All time'} in review</h2><div class="big num">${Math.round(s.totalKm).toLocaleString()}<small>km travelled</small></div><p>Across ${s.visitCount.toLocaleString()} stops and ${s.uniquePlaces.toLocaleString()} different places.</p></div>` +
+      `<div class="card hero-card"><h2>${year ?? 'All time'} in review</h2>${yearPick}<div class="big num">${Math.round(s.totalKm).toLocaleString()}<small>km travelled</small></div><p>Across ${s.visitCount.toLocaleString()} stops.</p></div>` +
       `<div class="tiles"><div class="tile"><b>${s.activeDays.toLocaleString()}</b><span>active days</span></div><div class="tile"><b>${s.uniquePlaces.toLocaleString()}</b><span>different places</span></div>` +
       (s.longest ? `<div class="tile"><b>${fmtKm(s.longest.dist / 1000).replace(' km', '')}<small style="font-size:13px;color:var(--text-2);font-weight:600"> km</small></b><span>longest ${MODE_NAME[s.longest.mode].toLowerCase()} leg</span></div>` : '') + `</div>` +
       `<div class="card"><h2>How you travelled</h2><ul class="rows">${modeRows || '<li class="empty">No trips yet.</li>'}</ul></div>` +
       phoneCard(year) + ignoredCard() +
-      `<div class="card"><h2>Your places</h2>${pend ? `<div class="cta"><div class="t"><b>${pend} place${pend > 1 ? 's need' : ' needs'} a name</b><span>A quick question about each.</span></div><button class="btn primary sm" id="askStart" type="button">Start</button></div>` : ''}<ul class="rows">${placeRows || '<li class="empty">No stops yet.</li>'}</ul></div>` +
+      `<div class="card"><h2>Your places</h2>${pend ? `<div class="cta"><div class="t"><b>${pend} place${pend > 1 ? 's need' : ' needs'} a name</b><span>A quick question about each.</span></div><button class="btn primary sm" id="askStart" type="button">Start</button></div>` : ''}<ul class="rows">${placeRows || '<li class="empty">No stops yet.</li>'}</ul>${places.length > 8 ? `<div class="actions"><button class="btn" id="placesMore" type="button">${showAllPlaces ? 'Show fewer' : 'Show all ' + places.length + ' places'}</button></div>` : ''}</div>` +
       `<div class="card"><h2>Playback</h2>` +
       `<div class="setting"><div class="t"><b>Keep screen on</b><span id="awakeNote"></span></div>${sw('swAwake', 'Keep screen on', keepOn)}</div>` +
       `<div class="setting"><div class="t"><b>Show GPS readings</b><span>Small dots along the way: green = trusted, red = treated as a jump.</span></div>${sw('swDots', 'Show GPS readings', dotsOn())}</div>` +
@@ -1560,6 +1568,8 @@
       `<div class="card"><h2>Your data</h2><p class="note" id="dinfo" style="margin-top:0"></p><div class="actions"><button class="btn" id="chg" type="button"><span data-icon="refresh"></span>${NATIVE ? 'Add a Timeline file' : 'Change file'}</button><button class="btn danger" id="forget" type="button"><span data-icon="trash"></span><span class="lbl">Forget my data</span></button></div><p class="note">Your file and place names are kept only in this browser, on this phone. Nothing is uploaded.</p></div>` +
       `</div>`;
     hydrate(el);
+    el.querySelectorAll('[data-year]').forEach((b) => (b.onclick = () => { buzz(); statsYear = b.dataset.year === 'all' ? 'all' : Number(b.dataset.year); renderStats(); }));
+    const more = $('placesMore'); if (more) more.onclick = () => { showAllPlaces = !showAllPlaces; renderStats(); };
     el.querySelectorAll('button.row[data-pid]').forEach((b) => (b.onclick = () => { const p = places.find((x) => String(x.id) === b.dataset.pid); if (p) openAsk([p]); }));
     const st = $('askStart'); if (st) st.onclick = () => openAsk(pendingPlaces().slice(0, 5));
     const toggle = (id, get, set) => { const b = $(id); b.onclick = () => { const on = !get(); set(on); b.setAttribute('aria-checked', String(on)); buzz(); }; };
