@@ -31,7 +31,7 @@ let fails = 0; const ok = (c, m) => { console.log((c ? 'PASS ' : 'FAIL ') + m); 
   await audit('live map');
   const press = async (sel, label) => { const n = await p.$$(sel); let k = 0; for (const h of n) { if (!(await h.isVisible())) continue; try { await h.click({ timeout: 1500, force: false }); k++; await p.waitForTimeout(120); } catch (e) { console.log('  could not press', label, e.message.split('\n')[0]); fails++; } } return k; };
   // map view
-  for (const id of ['locate', 'prevDay', 'nextDay', 'play']) { try { await p.click('#' + id, { timeout: 1500 }); await p.waitForTimeout(250); ok(true, 'pressed #' + id); } catch (e) { ok(false, '#' + id + ' ' + e.message.split('\n')[0]); } }
+  for (const id of ['locate', 'prevDay', 'nextDay', 'play']) { if (await p.isDisabled('#' + id)) { ok(await p.evaluate(() => document.querySelectorAll('#day option').length <= 1), '#' + id + ' is greyed out only when there is nowhere to go'); continue; } try { await p.click('#' + id, { timeout: 1500 }); await p.waitForTimeout(250); ok(true, 'pressed #' + id); } catch (e) { ok(false, '#' + id + ' ' + e.message.split('\n')[0]); } }
   await p.waitForTimeout(800); await shot('2-replay'); await audit('replay playing');
   for (const sp of ['2', '4', '1']) { await p.click('#speedSeg [data-speed="' + sp + '"]'); }
   ok((await st()).speed === 1, 'speed buttons');
