@@ -56,9 +56,9 @@
   .iconbtn:active { transform:scale(.94); }
 
   /* ----- import screen ----- */
-  #import { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; overflow:auto; padding:calc(28px + env(safe-area-inset-top)) 24px calc(28px + env(safe-area-inset-bottom));
+  #import { position:absolute; inset:0; display:flex; overflow:auto; padding:calc(28px + env(safe-area-inset-top)) 24px calc(28px + env(safe-area-inset-bottom));
     background:radial-gradient(120% 70% at 50% 0%,rgba(56,189,248,.16),transparent 60%),radial-gradient(90% 60% at 100% 100%,rgba(99,102,241,.08),transparent 60%),var(--bg); }
-  #import .hero { width:100%; max-width:420px; display:flex; flex-direction:column; align-items:center; text-align:center; gap:16px; }
+  #import .hero { margin:auto; width:100%; max-width:420px; display:flex; flex-direction:column; align-items:center; text-align:center; gap:16px; }
   .appicon { width:96px; height:96px; border-radius:28px; box-shadow:0 0 0 1px var(--line-strong),0 18px 50px rgba(56,189,248,.28); overflow:hidden; }
   .appicon img { width:100%; height:100%; display:block; }
   #import h1 { margin:6px 0 0; font-size:34px; line-height:1.1; letter-spacing:-.025em; font-weight:750; }
@@ -73,6 +73,10 @@
   .spinner { display:none; width:30px; height:30px; border-radius:50%; border:3px solid var(--surface-3); border-top-color:var(--accent); animation:spin .8s linear infinite; }
   #import.loading .spinner { display:block; }
   #import.loading #pick { display:none; }
+  .howto { width:100%; text-align:left; font-size:13.5px; color:var(--text-2); background:var(--surface-2); border:1px solid var(--line); border-radius:var(--r-md); padding:0 14px; }
+  .howto summary { cursor:pointer; padding:12px 0; font-weight:600; color:var(--text); list-style-position:inside; }
+  .howto ul { margin:0 0 12px; padding-left:18px; display:flex; flex-direction:column; gap:6px; }
+  .getapp { font-size:14px; color:var(--accent); }
   .build { margin:8px 0 0; font-size:11.5px; color:var(--muted); letter-spacing:.04em; }
   @keyframes spin { to { transform:rotate(360deg); } }
 
@@ -307,7 +311,7 @@
   #startRec[hidden] { display:none; }
   .empty { text-align:center; color:var(--muted); padding:30px 10px; font-size:14px; }
 
-  @media (max-width:360px) { nav button span.lbl { display:none; } }
+  @media (max-width:360px) { nav button span.lbl { display:none; } #import .btn { font-size:14.5px; padding-left:16px; padding-right:16px; white-space:nowrap; } }
   @media (prefers-reduced-motion: reduce) { *, *:before, *:after { animation:none!important; transition:none!important; } }
 </style>
 </head>
@@ -322,16 +326,22 @@
     <div class="appicon"><img src="icons/icon-192.png" alt=""></div>
     <h1>Timeline</h1>
     <p class="lead">Replay your days from your Google Timeline export: where you stopped and how you got there.</p>
+    <button class="btn primary" id="startRec" type="button" hidden><span data-icon="pin"></span><span class="lbl">Start recording</span></button>
     <button class="btn primary" id="pick" type="button"><span data-icon="upload"></span>Choose your Timeline file</button>
-    <button class="btn primary" id="startRec" type="button" hidden><span data-icon="pin"></span>Start recording</button>
     <input type="file" id="file" accept=".json,application/json" hidden multiple>
     <div class="spinner" aria-hidden="true"></div>
     <p id="status" role="status"></p>
     <ul class="points">
-      <li><span class="tag" data-icon="shield"></span><div><b>Stays on this phone</b>Your file is read here and never uploaded.</div></li>
+      <li><span class="tag" data-icon="shield"></span><div><b>Stays on this phone</b><span id="privacyNote">Your file is read here and never uploaded. Only map pictures and building outlines for the areas you view are downloaded.</span></div></li>
       <li><span class="tag" data-icon="route"></span><div><b>Understands movement</b>Stops, walks, rides and drives are told apart automatically.</div></li>
     </ul>
-    <p class="build">build 31</p>
+    <details class="howto" id="howto"><summary>How do I get my Timeline file?</summary><ul>
+      <li><b>Android:</b> Settings › Location › Location services › Timeline › <i>Export Timeline data</i>. Save <i>Timeline.json</i>.</li>
+      <li><b>iPhone:</b> Google Maps › your picture › Settings › Personal content › <i>Export Timeline data</i>.</li>
+      <li><b>Older exports:</b> <i>Records.json</i> or the Semantic Location History files from Google Takeout also work.</li>
+    </ul></details>
+    <a class="getapp" id="getApp" hidden href="https://github.com/michaelkashi100/Personal-stuff/releases/download/android-latest/timeline.apk">On Android? Get the app that records your days by itself</a>
+    <p class="build">build 32</p>
   </div>
 </section>
 

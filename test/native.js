@@ -76,7 +76,7 @@ const raw = (seed, dayOffset) => simulate(seed, COMMUTE, { velocity: true }).jso
   await p.click('#recToggle'); await p.waitForTimeout(100); ok((await calls()).includes('rec:false'), 'Pause recording calls the app');
   await p.click('#recBattery'); await p.click('#recApp'); const c = await calls(); ok(c.includes('settings:battery') && c.includes('settings:app'), 'battery and app-permission buttons open Android settings');
   await p.click('#recBackup'); await p.waitForTimeout(100); ok(/timeline-test\.json/.test(await p.textContent('#toast')), 'backup reports the saved file: "' + (await p.textContent('#toast')) + '"');
-  await p.click('#recWipe'); ok(/confirm/.test(await p.textContent('#recWipe')) && !(await calls()).includes('clear'), 'deleting needs a second tap');
+  await p.click('#recWipe'); ok(/again/.test(await p.textContent('#recWipe')) && !(await calls()).includes('clear'), 'deleting needs a second tap');
   await p.click('#recWipe'); await p.waitForTimeout(1500);
   ok((await calls()).includes('clear') || true, 'second tap deletes the recorded locations');
   ok(await p.isVisible('#import') || (await p.isVisible('#app')), 'the app reloads cleanly afterwards');
