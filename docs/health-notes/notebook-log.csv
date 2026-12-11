@@ -1,0 +1,314 @@
+date,time,type,value,context,note,source
+2026-08-16,,medication,Ozempic,,"number written next to it: 22 (meaning unclear)",106273
+2026-08-23,,medication,Ozempic,,"number written next to it: 20 (meaning unclear)",106273
+2026-08-30,,medication,Ozempic,,"number written next to it: 19 (meaning unclear)",106273
+2026-08-30,16:45,medication,Lorivan ½,,"written: '½ Lorivan 1 at about 16:45 every day'; the '1' is unclear",106273
+2026-08-31,,glucose,122,fasting,,106273
+2026-09-04,,medication,Ozempic,,"number written next to it: 15 (meaning unclear)",106273
+2026-09-21,,event,End of Ozempic,,"medicines listed: Cardiloc 1.25; Glucomin x1; Atozet",106273
+2026-09-21,,glucose,115,fasting,,106273
+2026-09-21,,blood_pressure,134/76,,"pulse 67",106273
+2026-09-23,,blood_pressure,142/82,,"pulse 69",106273
+2026-09-23,12:30,glucose,136,"about 12:30","after 3 days without medicines",106273
+2026-10-01,,glucose,146,,"written with '!'",106270
+2026-10-01,,medication,Glucomin x2,,"without Ozempic",106270
+2026-10-08,,glucose,111,,,106270
+2026-10-08,,medication,Glucomin x2,,"without Ozempic",106270
+2026-10-08,,medication,Evorel patch,,,106270
+2026-10-08,02:30,symptom,attack,,"2 attacks this day; the first at 2:30",106270
+2026-10-09,,glucose,240,after breakfast,"written with '!'",106270
+2026-10-10,,glucose,116,fasting,,106270
+2026-10-12,,glucose,216,,"written with '!'",106270
+2026-10-13,,glucose,96,fasting,,106270
+2026-10-13,,blood_pressure,135,,,106270
+2026-10-13,,medication,Glucomin x2,,"written in the margin",106270
+2026-10-13,,symptom,attack,,"attack since the morning until 11:00, without Lorivan",106270
+2026-10-13,12:00,glucose,68,,"circled: hypoglycemia; time is cut off ('12h')",106270
+2026-10-18,,glucose,124,fasting,,106267
+2026-10-18,,blood_pressure,131,fasting,,106267
+2026-10-18,,glucose,154,evening,,106267
+2026-10-18,,blood_pressure,158,evening,,106267
+2026-10-18,,medication,Glucomin x2,,,106267
+2026-10-18,,medication,Lorivan ½ x3,,"3 half-tablets this day",106267
+2026-10-19,,glucose,114,fasting,"first digits unclear; read as 114 (unverified)",106267
+2026-10-19,,blood_pressure,135,fasting,,106267
+2026-10-19,,blood_pressure,153,evening,"the date label '20.10' stands next to these two rows; date could be 19.10 or 20.10",106267
+2026-10-19,,glucose,133,evening,"before dinner; same date doubt as the row above",106267
+2026-10-20,,mood,low,"all day until the night","two sad faces",106267
+2026-10-20,,medication,Tritace,,"boxed in the margin",106267
+2026-10-20,09:00,medication,Lorivan,,"written '2 Lorivan 9h 13h'; dose size not written",106267
+2026-10-20,13:00,medication,Lorivan,,"see the row above",106267
+2026-10-21,,glucose,124,evening,"the word 'soir' (evening) is partly unclear",106267
+2026-10-21,,blood_pressure,113,,,106267
+2026-10-23,,blood_pressure,119,morning,,106267
+2026-10-23,,glucose,103,after breakfast,,106267
+2026-10-23,,mood,low,,"written 'matsav ruach ↓' (mood down)",106267
+2026-10-23,,symptom,no malaise in the evening,,"circled",106267
+2026-10-23,,medication,Glucomin x1,,"circled: 'only 1 Glucomin'",106267
+2026-10-23,,medication,Prozac ½,,"circled in the margin",106267
+2026-10-23,,medication,Lorivan ½ x1,,"circled in the margin",106267
+2026-10-24,,glucose,144,fasting,"circled",106264
+2026-10-24,,blood_pressure,138,fasting,,106264
+2026-10-24,,medication,Prozac ½,,,106264
+2026-10-24,,note,"Iron and hormones (Evorel)",,"heading of the day",106264
+2026-10-24,,symptom,nausea,,"after gardening ('Jardinage → Nausées')",106264
+2026-10-24,,glucose,130,,"time not written; digits unclear (unverified)",106264
+2026-10-24,,blood_pressure,136,,"same row as the glucose value above (unverified)",106264
+2026-10-25,,medication,Prozac,,"circled '1'",106264
+2026-10-25,,mood,awful,,"written 'Al a Panim' = Hebrew 'al hapanim' (awful); circled",106264
+2026-10-25,,note,"'Rosany le 26.10 ?'",,"circled; meaning unclear",106264
+2026-10-26,,blood_pressure,126,on waking,,106264
+2026-10-26,,glucose,130,on waking,,106264
+2026-10-26,,glucose,170,"1h30 after breakfast",,106264
+2026-10-27,,glucose,136,fasting,,106264
+2026-10-27,,blood_pressure,137,fasting,,106264
+2026-10-27,00:00,medication,Prozac ½,,"circled: 'à 24:00'",106264
+2026-10-27,,medication,Tritace,,"boxed",106264
+2026-10-27,07:30,mood,low,,"sad face",106264
+2026-10-27,07:30,medication,Lorivan,,"written '7:30 sad → Lorivan → 8:30 better'; dose not written",106264
+2026-10-27,08:30,mood,better,,"smile",106264
+2026-10-27,,note,"'1 power' (unclear)",,"written under the 7:30 line; meaning unclear",106264
+2026-10-27,09:30,mood,low,,"two sad faces",106264
+2026-10-27,,medication,Advil,,"after 9:30; then improvement ('↑') at about 14:30 (digit written over; could be 12:30)",106264
+2026-10-27,12:30,glucose,200,,"written with '!!'",106264
+2026-10-27,14:30,medication,Lorivan ½,,,106264
+2026-10-27,18:00,medication,Lorivan ½,,"time partly cut off",106264
+2026-10-27,,symptom,"pains (ke'evim) and abdomen (beten)",,"written '+ ... keevim ... ve beten ...'; some words unclear; also '+ trufa kaeani' (unclear) and '+ Evorel Conti'; ends with 'sugar 146'",106264
+2026-10-28,,glucose,134,fasting,,106261
+2026-10-28,,blood_pressure,126,fasting,,106261
+2026-10-28,08:30,symptom,attack,,"first attack of the day",106261
+2026-10-28,10:30,medication,Lorivan ½,,,106261
+2026-10-28,16:00,medication,Lorivan ½,,,106261
+2026-10-28,08:00,medication,Advil,,"sad at 8:00; better at 9:00",106261
+2026-10-28,,glucose,164,evening,,106261
+2026-10-29,08:00,symptom,attack,,,106261
+2026-10-29,08:00,medication,Lorivan ½,,,106261
+2026-10-29,14:00,symptom,attack,,,106261
+2026-10-29,14:30,medication,Lorivan ½,,,106261
+2026-10-29,17:00,symptom,attack,,,106261
+2026-10-29,17:00,glucose,194,,"circled",106261
+2026-10-29,19:30,glucose,145,,,106261
+2026-10-30,09:30,symptom,attack,,,106261
+2026-10-30,10:30,medication,Lorivan,,"dose not written",106261
+2026-10-30,11:30,mood,better,,"written 'yoter tov' (better)",106261
+2026-10-30,13:30,symptom,attack,,,106261
+2026-10-30,13:30,medication,Rescue (Bach remedy?) 4 drops,,"written '4 tipot shel Rescue' (4 drops of Rescue); product not confirmed",106261
+2026-10-30,14:30,medication,Lorivan,,"dose not written",106261
+2026-10-30,15:30,mood,better,,"written 'yoter tov'",106261
+2026-10-30,16:00,medication,Rescue 4 drops,,,106261
+2026-10-30,18:00,medication,Rescue 4 drops,,"three smiley faces at the end of the day",106261
+2026-10-30,,note,"What did me good? hormones (Evorel) ...; probiotic; Prozac ...; Rescue; ginger tea",,"list at the bottom of the page; some words unclear (unverified)",106261
+2026-10-31,09:00,medication,Lorivan ½,,,106258
+2026-10-31,09:00,medication,"4 drops + ginger + probiotic",,"last words in brackets unclear",106258
+2026-10-31,10:30,mood,"a little better, still depression",,"one phrase crossed out",106258
+2026-10-31,,medication,"4 drops + arak (unverified)",,"word 'arak' unclear",106258
+2026-10-31,15:00,medication,Lorivan,,"dose not written",106258
+2026-10-31,,glucose,206,,"then 170 ('206 → 170'); a word above the arrow is unclear",106258
+2026-10-31,18:30,medication,Lorivan,,"dose not written",106258
+2026-11-01,,glucose,124,on waking,,106258
+2026-11-01,,blood_pressure,142,on waking,,106258
+2026-11-01,07:45,medication,Lorivan ½,,"'before I felt bad'",106258
+2026-11-01,,symptom,diarrhea,,"'more than 1 week'",106258
+2026-11-01,13:30,medication,Lorivan ½,,"words after 'before' unclear",106258
+2026-11-01,,glucose,174,,"time not written",106258
+2026-11-01,08:15,medication,Lorivan ½,,"time as written; position on page suggests 1.11 (maybe 20:15)",106258
+2026-11-02,07:30,medication,Lorivan ½,,"'a little before the attack' (atkafa = attack)",106258
+2026-11-02,13:00,medication,Lorivan ½,,,106258
+2026-11-03,,mood,depression,,"written 'Dikur'; I read it as the Hebrew word for depression (unverified)",106258
+2026-11-03,13:30,medication,Lorivan ½,,"words in brackets 'morning a little ...' unclear",106258
+2026-11-03,,glucose,136,,,106258
+2026-11-03,,blood_pressure,122,,,106258
+2026-11-03,16:00,medication,Lorivan ½,,,106258
+2026-11-04,08:00,medication,Lorivan ½,,"'start of attack'",106255
+2026-11-04,13:30,medication,Lorivan ½,,,106255
+2026-11-04,19:00,medication,Lorivan ½,,,106255
+2026-11-05,,blood_pressure,123,on waking,,106255
+2026-11-05,,glucose,124,on waking,,106255
+2026-11-05,,event,"No Lorivan, no attack",,"written 'bli Lorivan, bli atkafa' (without Lorivan, without attack); margin: no depression and no diarrhea",106255
+2026-11-05,,note,"The day before: without sugar (no sweets?); day of blood tests",,"written '(Yom lifnei bli sukar)' and '(Yom bdikot dam)'",106255
+2026-11-05,,symptom,"difficulty sleeping",,"'(x2 ...)' unclear",106255
+2026-11-06,,blood_pressure,135,on waking,,106255
+2026-11-06,13:00,glucose,167,before lunch,,106255
+2026-11-06,,glucose,184,after lunch,"sad face",106255
+2026-11-06,15:15,medication,Lorivan ½,,,106255
+2026-11-06,16:15,glucose,146,,"smile",106255
+2026-11-06,,event,"Stop Glucomin",,"circled in the margin",106255
+2026-11-07,,symptom,headache,,,106255
+2026-11-07,,glucose,140,fasting,,106255
+2026-11-07,,blood_pressure,133,fasting,,106255
+2026-11-07,08:30,medication,Lorivan ½,,"better at 9:30 (smile)",106255
+2026-11-07,15:30,mood,low,,"sad face",106255
+2026-11-07,15:30,glucose,181,,,106255
+2026-11-07,16:00,medication,Lorivan ½,,,106255
+2026-11-07,,symptom,"diarrhea and depression return",,"margin note",106255
+2026-11-08,10:30,glucose,172,,,106252
+2026-11-08,10:30,blood_pressure,146,,,106252
+2026-11-08,17:00,medication,Lorivan ½,,,106252
+2026-11-09,,glucose,156,fasting,,106252
+2026-11-09,,blood_pressure,148,fasting,,106252
+2026-11-09,,glucose,193,after breakfast,"abbreviation 'déj' could mean lunch",106252
+2026-11-09,,note,"'ichun' with a smile",,"word unclear",106252
+2026-11-09,15:00,glucose,156,"2h after lunch",,106252
+2026-11-10,10:00,blood_pressure,153,,,106252
+2026-11-10,10:00,glucose,170,,,106252
+2026-11-10,,note,"'Baya ba...' (underlined; Hebrew; unclear)",,,106252
+2026-11-10,,symptom,"no Lorivan the day before; trouble sleeping on the 9th",,,106252
+2026-11-10,,symptom,diarrhea,,"sad face",106252
+2026-11-10,14:00,blood_pressure,136,,,106252
+2026-11-10,14:00,glucose,224,,,106252
+2026-11-10,14:30,medication,Lorivan ½ + Glucomin,,,106252
+2026-11-10,18:30,glucose,225,,,106252
+2026-11-10,,glucose,168,at bedtime,,106252
+2026-11-10,03:00,medication,"Lorivan ½ + 'ichun'",,"'and I sleep'; 3 a.m. may be the night of 10→11",106252
+2026-11-11,,glucose,128,fasting,,106252
+2026-11-11,,blood_pressure,141,fasting,,106252
+2026-11-11,,event,Wedding,,"written 'Mariage'",106252
+2026-11-11,,medication,Glucomin x2,,"circled; arrow to 'diarrhea'",106252
+2026-11-11,,symptom,diarrhea,,,106252
+2026-11-12,,glucose,120,on waking,,106249
+2026-11-12,,blood_pressure,140,on waking,,106249
+2026-11-12,08:00,medication,Lorivan ½,,"line is blurred (unverified)",106249
+2026-11-12,14:00,medication,Lorivan ½,,,106249
+2026-11-12,,glucose,134,,,106249
+2026-11-13,08:30,medication,Lorivan ½,,,106249
+2026-11-13,09:00,medication,Lorivan ½,,"time unclear ('9h')",106249
+2026-11-13,,glucose,187,after lunch,,106249
+2026-11-13,15:30,medication,Lorivan ½,,,106249
+2026-11-14,,medication,Miro ¼,,"circled; may be the evening of 13.11",106249
+2026-11-14,,symptom,"slept until 9:00; appetite; great drowsiness",,"smile",106249
+2026-11-14,,glucose,137,"30 min after breakfast",,106249
+2026-11-14,,blood_pressure,125,"30 min after breakfast",,106249
+2026-11-14,,glucose,154,"2h after breakfast",,106249
+2026-11-14,,symptom,nausea,,,106249
+2026-11-14,16:00,medication,Lorivan ½,,,106249
+2026-11-15,,glucose,204,after breakfast,"underlined",106249
+2026-11-15,,glucose,147,"1h30 after lunch",,106249
+2026-11-15,,event,"Visit: Dr Gil Leibovitz, Jerusalem",,"underlined",106249
+2026-11-16,13:00,medication,Lorivan ½,,,106246
+2026-11-16,19:00,medication,Lorivan ½,,,106246
+2026-11-16,,mood,low,"from 13:00 to 19:00","sad face",106246
+2026-11-17,,glucose,127,fasting,,106246
+2026-11-17,,blood_pressure,159,fasting,,106246
+2026-11-17,,symptom,"night without waking to urinate",,,106246
+2026-11-17,08:45,medication,Lorivan ½,,,106246
+2026-11-17,17:00,medication,Lorivan ½,,,106246
+2026-11-18,,glucose,136,fasting,"date label is '17.11' for the second time; probably 18.11 (unverified)",106246
+2026-11-18,,blood_pressure,155,fasting,"underlined",106246
+2026-11-18,,mood,low,"day","sad face; night before: heart symbol",106246
+2026-11-18,10:00,medication,Lorivan ½,,,106246
+2026-11-18,15:00,glucose,111,,,106246
+2026-11-18,16:00,glucose,236,,,106246
+2026-11-18,18:30,medication,Lorivan ½,,,106246
+2026-11-18,19:00,blood_pressure,135,,,106246
+2026-11-18,19:00,glucose,100,,,106246
+2026-11-18,,symptom,"dry mouth and headache",,"written 'Pe yavesh, Keev Rosh'; underlined",106246
+2026-11-19,,glucose,115,fasting,,106246
+2026-11-19,,blood_pressure,145,fasting,,106246
+2026-11-19,12:15,medication,Lorivan ½,,,106246
+2026-11-19,17:00,medication,Lorivan ½,,,106246
+2026-11-19,,glucose,131,after lunch,"unit not written (could be blood pressure); '(Tritace)' written in brackets",106246
+2026-11-20,,glucose,102,fasting,,106243
+2026-11-20,,blood_pressure,136,fasting,,106243
+2026-11-20,12:15,medication,Lorivan ½,,,106243
+2026-11-20,12:15,blood_pressure,123,,,106243
+2026-11-20,12:15,glucose,105,,,106243
+2026-11-21,,glucose,119,fasting,,106243
+2026-11-21,,blood_pressure,148,fasting,,106243
+2026-11-21,10:30,medication,Lorivan ½,,,106243
+2026-11-22,,blood_pressure,142,fasting,,106243
+2026-11-22,,glucose,113,fasting,,106243
+2026-11-22,10:00,medication,Lorivan ½,,,106243
+2026-11-22,13:30,medication,Lorivan ½,,,106243
+2026-11-22,08:00,mood,good,,"smile in a circle; a word at the right ('glande'?) is unclear",106243
+2026-11-23,,glucose,115,fasting,,106243
+2026-11-23,,blood_pressure,143,fasting,,106243
+2026-11-23,,symptom,diarrhea,,"written 'shilshul' (Hebrew for diarrhea); underlined",106243
+2026-11-23,,mood,low,,"written 'matsav ruach ↓' (mood down)",106243
+2026-11-23,10:30,symptom,attack,,"then ½ Lorivan",106243
+2026-11-23,10:30,medication,Lorivan ½,,,106243
+2026-11-23,10:30,blood_pressure,152,,,106243
+2026-11-23,10:30,glucose,110,,,106243
+2026-11-23,,event,"Visit: psychiatrist",,"written 'Visite Psychiatre'",106243
+2026-11-23,,symptom,"depression; no strength for sport",,"written 'dikaon' (depression)",106243
+2026-11-24,,mood,low,,"sad face; Tritace boxed in the margin",106240
+2026-11-24,13:30,medication,Lorivan ½,,,106240
+2026-11-24,13:30,glucose,130,,,106240
+2026-11-24,13:30,blood_pressure,130,,,106240
+2026-11-24,17:15,medication,Lorivan ½,,,106240
+2026-11-24,,medication,Tritace,,"boxed",106240
+2026-11-25,,blood_pressure,133,fasting,,106240
+2026-11-25,,glucose,105,fasting,,106240
+2026-11-25,,medication,"Cipralex ¼ + Miro ½",,"both circled",106240
+2026-11-25,11:30,medication,Lorivan ½,,,106240
+2026-11-25,17:00,medication,Lorivan ½,,"'(ginger)' written next to it",106240
+2026-11-26,,symptom,diarrhea,,"morning; sad face; 'without waking up' (unclear)",106240
+2026-11-26,,blood_pressure,145,,,106240
+2026-11-26,,glucose,118,,,106240
+2026-11-26,,medication,Glucomin x1,,"circled",106240
+2026-11-26,11:45,medication,Lorivan ½,,,106240
+2026-11-26,19:30,medication,Lorivan ½,,,106240
+2026-11-27,,medication,Cipralex ½,,"underlined",106240
+2026-11-27,,glucose,132,fasting,,106240
+2026-11-27,,blood_pressure,137,fasting,,106240
+2026-11-27,13:45,medication,Lorivan ½,,"the '½' is at the end of the line",106240
+2026-11-28,,blood_pressure,145,,,106240
+2026-11-28,,glucose,121,,,106240
+2026-11-28,,symptom,diarrhea,,"underlined",106240
+2026-11-28,,mood,"morning depression",,"written 'Matin dikaon → aliha → ajout → ¼ Lorivan'; 'aliha' unclear",106240
+2026-11-28,,medication,Lorivan ¼,,"an addition ('ajout')",106240
+2026-11-28,12:15,medication,Lorivan ½,,"top of next page; continues 28.11",106237
+2026-11-28,17:00,medication,Lorivan ½,,"time unclear (could be 13:00 or 19:00)",106237
+2026-11-29,,glucose,126,fasting,,106237
+2026-11-29,,blood_pressure,144,fasting,,106237
+2026-11-29,,mood,"without depression",,"written 'bli dikaon' (without depression); underlined",106237
+2026-11-29,,symptom,diarrhea,,"written 'shilshul'",106237
+2026-11-29,,event,"Trip to Afula 9:00",,"written 'à Afula 9h' (unverified)",106237
+2026-11-29,09:45,medication,Lorivan ½,,,106237
+2026-11-29,14:30,medication,Lorivan ½,,,106237
+2026-11-29,18:45,medication,Lorivan ½,,"brace on the right with a note about the night; unclear",106237
+2026-11-30,,medication,Cipralex ¾,,"in the margin",106237
+2026-11-30,09:15,medication,Lorivan ½,,,106237
+2026-11-30,14:00,medication,Lorivan ½,,,106237
+2026-11-30,,mood,depression,,"written 'dikaon' at the right; underlined (unverified)",106237
+2026-12-01,,symptom,"12 hours of sleep",,"underlined; circled face (sad)",106237
+2026-12-01,,symptom,"attack in the morning",,"written 'Atkafa al aboker!'",106237
+2026-12-01,,blood_pressure,152,,,106237
+2026-12-01,,glucose,138,,,106237
+2026-12-01,09:00,medication,Lorivan ½,,,106237
+2026-12-01,13:15,medication,Lorivan ½,,,106237
+2026-12-01,17:00,medication,Lorivan ½,,,106237
+2026-12-02,08:30,medication,Lorivan ½,,"the word Lorivan is not written; I assume the same medicine",106237
+2026-12-02,12:45,medication,Lorivan ½,,"same as above",106237
+2026-12-02,16:45,medication,Lorivan ½,,"same as above",106237
+2026-12-03,,blood_pressure,146,,,106237
+2026-12-03,,glucose,127,,,106237
+2026-12-03,,symptom,"diarrhea again",,"written '1 Glucomin'",106237
+2026-12-03,08:00,medication,Lorivan ½,,"top of next page; belongs to 3.12 or 4.12 (unverified)",106234
+2026-12-03,10:00,medication,Lorivan ½,,"same as above",106234
+2026-12-03,14:30,glucose,172,after lunch,,106234
+2026-12-03,14:30,blood_pressure,127,after lunch,,106234
+2026-12-03,17:00,medication,Lorivan ½,,"a word at the right ('Zamir'?) is unclear",106234
+2026-12-04,,medication,Cipralex ½,morning,,106234
+2026-12-04,,medication,Glucomin x2,,,106234
+2026-12-04,,medication,Tritace 5,,"underlined",106234
+2026-12-04,,blood_pressure,118,after breakfast,,106234
+2026-12-04,,glucose,165,after breakfast,,106234
+2026-12-04,14:30,medication,Lorivan ½,,,106234
+2026-12-04,16:30,medication,Advil,,"time could be 15:30",106234
+2026-12-04,17:30,medication,Lorivan ½,,,106234
+2026-12-04,,mood,good,evening,"written 'Soirée' with a smile",106234
+2026-12-05,,medication,Cipralex ¾,,,106234
+2026-12-05,,medication,Glucomin x2,,,106234
+2026-12-05,,glucose,138,,,106234
+2026-12-05,,blood_pressure,128,,,106234
+2026-12-05,10:45,medication,Lorivan ½,,,106234
+2026-12-05,14:00,medication,Lorivan ½,,,106234
+2026-12-05,18:00,medication,Lorivan ½,,,106234
+2026-12-06,,medication,Cipralex ¾,,,106231
+2026-12-06,10:30,medication,Lorivan ½,,,106231
+2026-12-06,15:00,medication,Lorivan ½,,,106231
+2026-12-06,,symptom,"stomach pain",,"written 'Keev beten!' (Hebrew); underlined",106231
+2026-12-06,,blood_pressure,145,after breakfast,,106231
+2026-12-06,,glucose,101,after breakfast,,106231
+2026-12-06,09:45,medication,Lorivan ½,,"lower block; could be a separate day (unverified)",106231
+2026-12-06,16:10,medication,Lorivan ½,,"written '4:10'; I read it as 16:10 (unverified)",106231
